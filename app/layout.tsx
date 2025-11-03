@@ -15,7 +15,7 @@ export default function RootLayout({
           <NavBar />
           <div className="flex flex-1">
             <SideBar />
-            <div className="flex-1 p-4">{children}</div>
+            <div className="flex-1">{children}</div>
           </div>
         </main>
       </body>
