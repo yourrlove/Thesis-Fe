@@ -7,7 +7,7 @@ export async function GET() {
       "Content-Type": "application/json",
     }
   });
-
+  console.log("wrong")
   if (!result.ok) {
     return NextResponse.json({ error: "Failed to fetch table list" }, { status: 500 });
   }
@@ -15,3 +15,5 @@ export async function GET() {
   const data = await result.json();
   return NextResponse.json(data);
 }
+
+

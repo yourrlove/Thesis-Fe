@@ -6,9 +6,10 @@ import {
 } from "@/components/ui/input-group";
 import { Search, RefreshCcw, Plus } from "lucide-react";
 import TableList from "./table-list";
-import NavBar from "@/components/ui/nav-bar";
+import TableDetail from "./table-detail";
 
 export default async function TablesPage() {
+
   return (
     <div className="flex h-full w-full flex-row">
       <div className="flex h-full flex-col w-80 justify-start bg-[#191919] border-r border-solid border-[#383838] px-4 py-4">
@@ -19,7 +20,7 @@ export default async function TablesPage() {
             <InputGroupAddon>
               <Search />
             </InputGroupAddon>
-            <InputGroupAddon align="inline-end">12 results</InputGroupAddon>
+            {/* <InputGroupAddon align="inline-end">12 results</InputGroupAddon> */}
           </InputGroup>
           <Button
             variant="outline"
@@ -38,7 +39,9 @@ export default async function TablesPage() {
         </div>
         <TableList />
       </div>
-      <NavBar />
+      <div className="flex flex-col w-full">
+        <TableDetail />
+      </div>
     </div>
   );
 }

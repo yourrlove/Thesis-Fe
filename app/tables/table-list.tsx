@@ -11,6 +11,8 @@ import { Spinner } from "@/components/ui/spinner";
 
 import { Table2, Ellipsis } from "lucide-react";
 import { useEffect, useState } from "react";
+import { tableStore } from "@/lib/stores/table-store";
+import { cn } from "@/lib/utils";
 
 export interface NeonSchema {
   schema: string;
@@ -23,6 +25,7 @@ export interface NeonSchemaResponse {
 }
 
 export default function TableList() {
+  const { table, setTable } = tableStore();
   const [tables, setTables] = useState<NeonSchema[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -45,18 +48,22 @@ export default function TableList() {
       {loading ? (
         <Spinner className="m-auto mt-10" />
       ) : (
-        tables.map((table, index) => (
+        tables.map((item, index) => (
           <Item
             key={index}
-            className="mb-1 cursor-pointer hover:bg-[#383838] group"
+          className={cn(
+            "mb-1 cursor-pointer hover:bg-[#383838] group transition-colors",
+            item?.name === table?.name && "bg-[#383838]"
+          )}
             size="sm"
+            onClick={() => setTable(item)}
           >
             <ItemMedia>
               <Table2 />
             </ItemMedia>
             <ItemContent>
               <ItemTitle className="text-sm text-[#afafaf]">
-                {table.name}
+                {item.name}
               </ItemTitle>
             </ItemContent>
             <ItemActions className="invisible group-hover:visible">
