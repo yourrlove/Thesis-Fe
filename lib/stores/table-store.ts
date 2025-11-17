@@ -39,7 +39,7 @@ export const tableStore = create<TableStore>((set) => ({
         set({ data: data, loading: false });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
-        set({ error: err.message ?? "Unknown error", loading: false });
+        set({ error: err.message ?? "Unknown error", loading: false, table: null, data: [] });
       }
     },
 }));
