@@ -7,15 +7,25 @@ import {
 import { Search, RefreshCcw, Plus } from "lucide-react";
 import TableList from "./table-list";
 import TableDetail from "./table-detail";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
 
 export default async function TablesPage() {
-
   return (
-    <div className="flex h-full w-full flex-row">
+    <ResizablePanelGroup
+      direction="horizontal"
+      className="h-full max-w-full md:min-w-[450px]"
+    >
+      <ResizablePanel defaultSize={25} maxSize={35} minSize={30}>
         <TableList />
-      <div className="flex flex-col w-full">
-        <TableDetail />
-      </div>
-    </div>
+      </ResizablePanel>
+      <ResizableHandle />
+      <ResizablePanel defaultSize={75} maxSize={75} minSize={30}>
+          <TableDetail />
+      </ResizablePanel>
+    </ResizablePanelGroup>
   );
 }

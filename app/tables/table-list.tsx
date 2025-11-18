@@ -40,7 +40,7 @@ export default function TableList() {
   }, [fetchTableList]);
 
   return (
-    <div className="flex h-full flex-col w-80 justify-start bg-[#191919] border-r border-solid border-[#383838] px-4 py-4">
+    <div className="flex h-full flex-col w-full justify-start bg-[#191919] px-2 py-4">
       <p className="text-white text-2xl font-semibold mb-4">Tables</p>
       <div className="flex h-auto w-full gap-1 mb-4">
         <InputGroup className="h-full">

@@ -1,9 +1,7 @@
 import {
   HomeIcon,
   DocumentDuplicateIcon,
-  TableCellsIcon,
-  ChatBubbleLeftRightIcon
-  
+  TableCellsIcon,  
 } from '@heroicons/react/24/outline';
 
 // Map of links to display in the side navigation.
@@ -11,8 +9,7 @@ import {
 const links = [
   { name: 'Dashboard', href: '/dashboard', icon: HomeIcon },
   { name: 'Tables', href: '/tables', icon: TableCellsIcon },
-  { name: 'Import', href: '/import', icon: DocumentDuplicateIcon },
-  { name: 'ChatBot', href: '/chatbot', icon: ChatBubbleLeftRightIcon },
+  { name: 'Import', href: '/import', icon: DocumentDuplicateIcon }
 ];
 
 export default function SideLinks() {

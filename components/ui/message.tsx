@@ -30,7 +30,7 @@ export default function MessageChat({
     }
   }, [messages])
   return (
-    <ScrollArea ref={scrollRef} className="h-[80vh] w-full whitespace-nowrap">
+    <ScrollArea ref={scrollRef} className="h-[70vh] w-full whitespace-nowrap">
       {messages.map(({ message, sender }, index) => (
         <div
           key={index}

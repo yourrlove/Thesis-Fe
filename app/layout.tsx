@@ -6,6 +6,13 @@ import "../envConfig.ts";
 import { Toaster } from "@/components/ui/sonner";
 import { Bot } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ChatBotPage from "./chatbot/page";
+import {
+  ResizableHandle,
+  ResizablePanel,
+  ResizablePanelGroup,
+} from "@/components/ui/resizable";
+import ClientLayoutWrapper from "./client-wrapper";
 
 export const metadata: Metadata = {
   title: "Thesis FE",
@@ -17,35 +24,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+
   return (
     <html lang="en">
       <body className="bg-[#222222] text-white" cz-shortcut-listen="true">
         <main className="flex min-h-screen flex-col">
-          <NavBar />
-          <div className="flex flex-1">
-            <SideBar />
-            <div className="flex-1">
-              {children}
-              <div className="fixed bottom-6 right-6 z-50">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="
-                    rounded-full 
-                    cursor-pointer 
-                    border 
-                    border-[#3b3b3b]
-                    bg-[#1e1e1e]
-                    text-white
-                    transition-all duration-200
-                    hover:bg-white
-                  "
-                >
-                  <Bot />
-                </Button>
-              </div>
-            </div>
-          </div>
+          <ClientLayoutWrapper> {children} </ClientLayoutWrapper>
           <Toaster />
         </main>
       </body>
