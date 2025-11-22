@@ -21,11 +21,11 @@ export default function ClientLayoutWrapper({ children }: { children: ReactNode 
       <NavBar />
       <div className="flex flex-1 h-full">
         <SideBar />
-        <ResizablePanelGroup direction="horizontal">
+        <ResizablePanelGroup direction="horizontal" className="h-full">
           <ResizablePanel
             defaultSize={isOpen ? 50 : 100}
             minSize={30}
-            className="h-178"
+            className="h-150"
           >
             {children}
           </ResizablePanel>
@@ -33,7 +33,7 @@ export default function ClientLayoutWrapper({ children }: { children: ReactNode 
           {isOpen && (
             <>
               <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={30} maxSize={50} minSize={30}>
+              <ResizablePanel defaultSize={30} maxSize={50} minSize={30} className="h-166">
                 <ChatBotPage />
               </ResizablePanel>
             </>

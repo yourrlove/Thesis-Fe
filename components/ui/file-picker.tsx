@@ -1,31 +1,51 @@
-import { forwardRef, useImperativeHandle, useRef } from "react";
-import { Input } from "./input";
+"use client"
+
+import React, { useImperativeHandle, useRef } from "react"
 
 interface FilePickerProps {
-  onFileSelect: (file: File) => void;
+  onFileSelect: (files: File[]) => void
+  accept?: string
+  multiple?: boolean
+  disabled?: boolean
 }
 
-// Expose `open()` to parent via ref
-export const FilePicker = forwardRef((props: FilePickerProps, ref) => {
-  const fileInputRef = useRef<HTMLInputElement>(null);
+interface FilePickerRef {
+  click: () => void
+}
 
-  useImperativeHandle(ref, () => ({
-    open: () => fileInputRef.current?.click(),
-  }));
+const FilePicker = React.forwardRef<FilePickerRef, FilePickerProps>(
+  ({ onFileSelect, accept = "*", multiple = true, disabled = false }, ref) => {
+    const inputRef = useRef<HTMLInputElement>(null)
 
-  return (
-    <Input
-      type="file"
-      id="picture"
-      className="hidden"
-      ref={fileInputRef}
-      onChange={(e) => {
-        console.log("file", e)
-        const file = e.target.files?.[0];
-        if (file) props.onFileSelect(file);
-      }}
-    />
-  );
-});
+    useImperativeHandle(ref, () => ({
+      click: () => {
+        inputRef.current?.click()
+      },
+    }))
 
-FilePicker.displayName = "FilePicker";
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files) {
+        onFileSelect(Array.from(e.target.files))
+        // Reset input value so selecting the same file again works
+        e.target.value = ""
+      }
+    }
+
+    return (
+      <input
+        ref={inputRef}
+        type="file"
+        multiple={multiple}
+        accept={accept}
+        disabled={disabled}
+        onChange={handleChange}
+        className="hidden"
+        aria-label="File picker"
+      />
+    )
+  },
+)
+
+FilePicker.displayName = "FilePicker"
+
+export { FilePicker, type FilePickerRef }
