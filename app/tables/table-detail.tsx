@@ -45,7 +45,6 @@ import {
 } from "lucide-react";
 import { Spinner } from "@/components/ui/spinner";
 import { toast } from "sonner";
-import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function TableDetail() {
   const [sorting, setSorting] = useState<SortingState>([]);

@@ -28,7 +28,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-[#222222] text-white" cz-shortcut-listen="true">
-        <main className="flex min-h-screen flex-col">
+        <main className="flex min-h-screen flex-col w-full h-screen overflow-hidden">
           <ClientLayoutWrapper> {children} </ClientLayoutWrapper>
           <Toaster />
         </main>

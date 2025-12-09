@@ -7,7 +7,7 @@ import {
   InputGroupTextarea,
 } from "@/components/ui/input-group";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
 import MessageChat from "@/components/ui/message";
@@ -20,6 +20,8 @@ import {
 import { FilePicker, FilePickerRef } from "@/components/ui/file-picker";
 import { chatBotStore } from "@/lib/stores/chat-bot.store";
 import { TypingIndicator } from "@/components/ui/typing-indicator";
+import { CreatePromptFormData } from "./prompt-form";
+import { SkeletonDemo } from "@/components/ui/skeleton-demo";
 
 interface Message {
   message: string | null;
@@ -34,32 +36,43 @@ export default function ChatBotPage() {
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const { loading, sendMessage, close } = chatBotStore();
 
+  const [isLoading, setIsLoading] = useState(true);
+  const [isChatReady, setIsChatReady] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setMessages([
+        {
+          sender: "bot",
+          message: "Hey! I'm your AI assistant. How can I help you today?",
+          loading: false,
+        },
+      ]);
+      setIsLoading(false);
+      setIsChatReady(true);
+    }, 1500);
+
+    return () => clearTimeout(timer);
+  }, []);
   const handleSendMessage = async () => {
     if (inputValue.trim()) {
       // 1. Add user message + bot placeholder in a single state update
       setMessages((prevMessages) => [
         ...prevMessages,
         { message: inputValue, sender: "user", loading: false },
-        { message: "", sender: "bot", loading: true },
       ]);
 
       setInputValue("");
       setIsAvailable(false);
 
       try {
-        // 2. Send the message and get bot response
         const botResponse = await sendMessage(inputValue);
 
-        console.log("Received data from sendMessage:", botResponse);
-
         // 3. Update the bot placeholder with actual response
-        setMessages((prevMessages) =>
-          prevMessages.map((msg, idx) =>
-            idx === prevMessages.length - 1 && msg.sender === "bot"
-              ? { ...msg, message: botResponse, loading: false }
-              : msg
-          )
-        );
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          { message: botResponse, sender: "bot", loading: false },
+        ]);
       } catch (error) {
         console.error("Error sending message:", error);
         // Optionally update bot placeholder to show error
@@ -69,20 +82,21 @@ export default function ChatBotPage() {
     }
   };
 
-  const filePickerRef = useRef<FilePickerRef>(null)
-
+  const filePickerRef = useRef<FilePickerRef>(null);
 
   const handleFileSelect = (files: File[]) => {
-    setAttachedFiles([...attachedFiles, ...Array.from(files)])
-  }
-  
-  const removeFile = (index: number) => {
-    setAttachedFiles(attachedFiles.filter((_, i) => i !== index))
-  }
+    setAttachedFiles([...attachedFiles, ...Array.from(files)]);
+  };
 
-  return (
-    <div className="flex flex-col h-full w-full items-center justify-between p-2 ">
-      <div className="mb-4 flex flex-row items-center justify-between w-full p-2 ">
+  const removeFile = (index: number) => {
+    setAttachedFiles(attachedFiles.filter((_, i) => i !== index));
+  };
+
+  return isLoading ? (
+    <SkeletonDemo />
+  ) : (
+    <div className="flex flex-col h-full w-full items-center justify-start bg-[#0a0a0a] p-2">
+      <div className="mb-4 flex flex-row items-center justify-between w-full p-2">
         <h1 className="text-2xl font-bold">ChatBot</h1>
 
         <button
@@ -92,80 +106,81 @@ export default function ChatBotPage() {
           <X size={16} />
         </button>
       </div>
-      <div className="flex flex-col w-full h-auto max-h-[65vh] pb-4 p-2 mb-auto">
+      <div className="flex flex-col w-full h-auto max-h-[65vh] mb-auto">
         {messages.length > 0 && <MessageChat messages={messages} />}
         {loading && <TypingIndicator />}
       </div>
-      <InputGroup
-        className="flex flex-col bottom-auto items-center border bg-[#121212] border-[#3b3b3b] z-1"
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.shiftKey && isAvailable) {
-            e.preventDefault();
-            handleSendMessage();
-          }
-        }}
-      >
-        <FilePicker ref={filePickerRef} onFileSelect={handleFileSelect} />
-        {attachedFiles.length > 0 && (
-          <div className="flex flex-wrap gap-2 max-w-[50%] p-2 pb-0 mr-auto">
-            {attachedFiles.map((file, index) => (
-              <div
-                key={index}
-                className="group flex flex-row items-center gap-1 p-2 border border-[#343434]  bg-[#1b1b1b] rounded-lg text-xs text-white"
-              >
-                <FileUp size={14} />
-                <span className="max-w-[120px] truncate">{file.name}</span>
-                <button
-                  onClick={() => removeFile(index)}
-                  className="opacity-0 group-hover:opacity-100 transition-all text-gray-500"
-                  aria-label="Remove file"
+      <div className="flex flex-col w-full h-full">
+        <InputGroup
+          className="flex flex-col mt-auto items-center border bg-[#121212] border-[#3b3b3b] z-1"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && isAvailable) {
+              e.preventDefault();
+              handleSendMessage();
+            }
+          }}
+        >
+          {/* <FilePicker ref={filePickerRef} onFileSelect={handleFileSelect} />
+          {attachedFiles.length > 0 && (
+            <div className="flex flex-wrap gap-2 max-w-[50%] p-2 pb-0 mr-auto">
+              {attachedFiles.map((file, index) => (
+                <div
+                  key={index}
+                  className="group flex flex-row items-center gap-1 p-2 border border-[#343434]  bg-[#1b1b1b] rounded-lg text-xs text-white"
                 >
-                  <X size={14} />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-        <InputGroupTextarea
-          placeholder="Ask, Search or Chat..."
-          value={inputValue}
-          onChange={(e) => setInputValue(e.target.value)}
-          className="p-2"
-        />
-        <InputGroupAddon align="block-end" className="p-2 h-[5vh]">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <InputGroupButton className="rounded-full" size="icon-sm">
-                <CirclePlus size={60} />
-              </InputGroupButton>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="[--radius:0.95rem] bg-[#222222] border border-[#383838] text-white"
-            >
-              <DropdownMenuItem
-                className="focus:bg-[#383838] focus:text-white"
-                onClick={() => filePickerRef.current?.click()}
+                  <FileUp size={14} />
+                  <span className="max-w-[120px] truncate">{file.name}</span>
+                  <button
+                    onClick={() => removeFile(index)}
+                    className="opacity-0 group-hover:opacity-100 transition-all text-gray-500"
+                    aria-label="Remove file"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )} */}
+          <InputGroupTextarea
+            placeholder="Ask, Search or Chat..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            className="p-2"
+          />
+          <InputGroupAddon align="block-end" className="p-1 h-[5vh]">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <InputGroupButton className="rounded-full" size="icon-sm">
+                  <CirclePlus size={60} />
+                </InputGroupButton>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="end"
+                className="[--radius:0.95rem] bg-[#222222] border border-[#383838] text-white"
               >
-                Upload from computer
-              </DropdownMenuItem>
-              <DropdownMenuItem className="focus:bg-[#383838] focus:text-white">
-                Attach From ...
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <InputGroupButton
-            variant="default"
-            className="ml-auto rounded-full outline outline-[#383838] hover:bg-neutral-800"
-            size="icon-xs"
-            onClick={handleSendMessage}
-            disabled={!isAvailable}
-          >
-            {!isAvailable ? <Spinner className="h-4 w-4" /> : <ArrowUpIcon />}
-            <span className="sr-only">Send</span>
-          </InputGroupButton>
-        </InputGroupAddon>
-      </InputGroup>
+                <DropdownMenuItem
+                  className="focus:bg-[#383838] focus:text-white"
+                >
+                  Upload from computer
+                </DropdownMenuItem>
+                <DropdownMenuItem className="focus:bg-[#383838] focus:text-white">
+                  Attach From ...
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <InputGroupButton
+              variant="default"
+              className="ml-auto rounded-full outline outline-[#383838] hover:bg-neutral-800"
+              size="icon-xs"
+              onClick={handleSendMessage}
+              disabled={!isAvailable}
+            >
+              {!isAvailable ? <Spinner className="h-4 w-4" /> : <ArrowUpIcon />}
+              <span className="sr-only">Send</span>
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+      </div>
     </div>
   );
 }

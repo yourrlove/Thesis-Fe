@@ -74,7 +74,7 @@ export default function TableList() {
             <Item
               key={index}
               className={cn(
-                "mb-1 cursor-pointer hover:bg-[#383838] group transition-colors",
+                "cursor-pointer hover:bg-[#383838] group transition-colors p-2",
                 item?.name === table?.name && "bg-[#383838]"
               )}
               size="sm"

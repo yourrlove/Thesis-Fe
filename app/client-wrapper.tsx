@@ -19,42 +19,52 @@ export default function ClientLayoutWrapper({ children }: { children: ReactNode 
   return (
     <>
       <NavBar />
-      <div className="flex flex-1 h-full">
+      <div className="flex flex-1 w-full h-full overflow-hidden">
         <SideBar />
-        <ResizablePanelGroup direction="horizontal" className="h-full">
+
+        <ResizablePanelGroup
+          direction="horizontal"
+          className="flex-1 h-full w-full"
+        >
           <ResizablePanel
             defaultSize={isOpen ? 50 : 100}
             minSize={30}
-            className="h-150"
+            className="w-full h-full"
           >
-            {children}
+            <div className="w-full h-full">{children}</div>
           </ResizablePanel>
 
           {isOpen && (
             <>
-              <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={30} maxSize={50} minSize={30} className="h-166">
+              <ResizableHandle withHandle className="bg-[#383838]"/>
+              <ResizablePanel
+                defaultSize={30}
+                maxSize={50}
+                minSize={30}
+                className="w-full h-full"
+              >
                 <ChatBotPage />
               </ResizablePanel>
             </>
           )}
         </ResizablePanelGroup>
       </div>
+
       <div className="fixed bottom-6 right-6 z-50">
         <Button
-          onClick={() => open()}
+          onClick={open}
           hidden={!!isOpen}
           variant="outline"
           size="icon"
           className="
-                    rounded-full 
-                    cursor-pointer 
-                    border 
-                    border-[#3b3b3b]
-                    bg-[#1e1e1e]
-                    text-white
-                    transition-all duration-200
-                    hover:bg-white"
+            rounded-full 
+            cursor-pointer 
+            border border-[#3b3b3b]
+            bg-[#1e1e1e]
+            text-white
+            transition-all duration-200
+            hover:bg-white
+          "
         >
           <Bot />
         </Button>

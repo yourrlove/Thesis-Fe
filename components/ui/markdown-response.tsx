@@ -1,153 +1,95 @@
-"use client"
+import ReactMarkdown from "react-markdown"
 
-import type React from "react"
-
-interface ReactMarkdownProps {
+interface MarkdownRendererProps {
   content: string
 }
 
-export function ReactMarkdown({ content }: ReactMarkdownProps) {
-  const parseMarkdown = (text: string) => {
-    const lines = text.split("\n")
-    const elements: React.ReactNode[] = []
-    let codeBlockContent: string[] = []
-    let inCodeBlock = false
-    let codeLanguage = ""
+export default function MarkdownRenderer({ content }: MarkdownRendererProps) {
+  // 🔥 FIX: convert escaped JSON text → real Markdown
+  const fixedContent = content
+    .replace(/\\n/g, "\n")
+    .replace(/\\t/g, "\t")
+    .replace(/\\"/g, '"')
+    .replace(/\\\\/g, "\\");
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]
+  console.log("Fixed Markdown Content:", fixedContent);
 
-      // Handle code blocks
-      if (line.startsWith("```")) {
-        if (!inCodeBlock) {
-          inCodeBlock = true
-          codeLanguage = line.slice(3).trim() || "text"
-          codeBlockContent = []
-        } else {
-          inCodeBlock = false
-          elements.push(
-            <pre
-              key={`code-${i}`}
-              className="bg-card border border-border rounded-lg p-4 my-3 overflow-x-auto text-xs font-mono"
-            >
-              <code className="text-foreground">{codeBlockContent.join("\n")}</code>
-            </pre>,
-          )
-        }
-        continue
-      }
+  return (
+    <ReactMarkdown
+      components={{
+        p: ({ children }) => <p className="text-sm sm:text-base mb-2 last:mb-0 break-words">{children}</p>,
+        h1: ({ children }) => <h1 className="text-lg font-bold mb-2 break-words">{children}</h1>,
+        h2: ({ children }) => <h2 className="text-base font-bold mb-2 break-words">{children}</h2>,
+        h3: ({ children }) => <h3 className="text-sm font-bold mb-2 break-words">{children}</h3>,
 
-      if (inCodeBlock) {
-        codeBlockContent.push(line)
-        continue
-      }
+        ul: ({ children }) => <ul className="list-disc list-inside space-y-1 mb-2">{children}</ul>,
+        ol: ({ children }) => <ol className="list-decimal list-inside space-y-1 mb-2">{children}</ol>,
+        li: ({ children }) => <li className="text-sm sm:text-base break-words">{children}</li>,
 
-      // Handle headings
-      if (line.startsWith("## ")) {
-        elements.push(
-          <h2 key={`h2-${i}`} className="text-base font-semibold mt-3 mb-2 text-foreground">
-            {line.slice(3).trim()}
-          </h2>,
-        )
-        continue
-      }
+        blockquote: ({ children }) => (
+          <blockquote className="border-l-4 border-primary pl-4 italic my-2 opacity-80 break-words">
+            {children}
+          </blockquote>
+        ),
 
-      if (line.startsWith("# ")) {
-        elements.push(
-          <h1 key={`h1-${i}`} className="text-lg font-bold mt-4 mb-2 text-foreground">
-            {line.slice(2).trim()}
-          </h1>,
-        )
-        continue
-      }
+        // ⭐ TABLE SUPPORT ⭐
+        table: ({ children }) => (
+          <div className="overflow-x-auto my-3">
+            <table className="w-full border-collapse text-sm sm:text-base">
+              {children}
+            </table>
+          </div>
+        ),
+        thead: ({ children }) => <thead className="bg-primary/10">{children}</thead>,
+        tbody: ({ children }) => <tbody>{children}</tbody>,
+        tr: ({ children }) => <tr className="border-b border-muted/40">{children}</tr>,
+        th: ({ children }) => (
+          <th className="px-3 py-2 text-left font-semibold text-primary whitespace-nowrap">
+            {children}
+          </th>
+        ),
+        td: ({ children }) => (
+          <td className="px-3 py-2 whitespace-nowrap">
+            {children}
+          </td>
+        ),
 
-      // Handle bold and italic
-      if (line.startsWith("- ")) {
-        elements.push(
-          <li key={`li-${i}`} className="ml-4 my-1 list-disc">
-            {parseInlineMarkdown(line.slice(2).trim())}
-          </li>,
-        )
-        continue
-      }
+        code: (props) => {
+          const { inline, children } = props as any;
+          if (inline) {
+            return (
+              <code className="bg-primary/20 text-primary px-1.5 py-0.5 rounded text-xs font-mono break-all">
+                {children}
+              </code>
+            );
+          }
+          return (
+            <div className="my-2 rounded-lg overflow-hidden bg-black/50 border border-primary/20 w-full">
+              <div className="bg-black/70 px-4 py-3 overflow-x-auto w-full">
+                <code className="text-xs sm:text-sm font-mono text-primary/90 block whitespace-pre-wrap break-words">
+                  {children}
+                </code>
+              </div>
+            </div>
+          );
+        },
 
-      // Empty lines
-      if (line.trim() === "") {
-        elements.push(<div key={`empty-${i}`} className="my-2" />)
-        continue
-      }
-
-      // Regular paragraphs
-      if (line.trim()) {
-        elements.push(
-          <p key={`p-${i}`} className="my-2">
-            {parseInlineMarkdown(line)}
-          </p>,
-        )
-      }
-    }
-
-    return elements
-  }
-
-  const parseInlineMarkdown = (text: string): React.ReactNode => {
-    const parts: React.ReactNode[] = []
-    let lastIndex = 0
-
-    // Handle bold, italic, code, and links
-    const regex = /\*\*(.*?)\*\*|_(.*?)_|`(.*?)`|\[(.*?)\]$$(.*?)$$/g
-    let match
-
-    while ((match = regex.exec(text)) !== null) {
-      if (match.index > lastIndex) {
-        parts.push(text.slice(lastIndex, match.index))
-      }
-
-      if (match[1]) {
-        // Bold
-        parts.push(
-          <strong key={parts.length} className="font-semibold">
-            {match[1]}
-          </strong>,
-        )
-      } else if (match[2]) {
-        // Italic
-        parts.push(
-          <em key={parts.length} className="italic">
-            {match[2]}
-          </em>,
-        )
-      } else if (match[3]) {
-        // Inline code
-        parts.push(
-          <code key={parts.length} className="bg-secondary text-foreground px-2 py-1 rounded text-xs font-mono">
-            {match[3]}
-          </code>,
-        )
-      } else if (match[4]) {
-        // Links
-        parts.push(
+        a: ({ href, children }) => (
           <a
-            key={parts.length}
-            href={match[5]}
+            href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-primary hover:underline"
+            className="text-primary hover:underline break-words"
           >
-            {match[4]}
-          </a>,
-        )
-      }
+            {children}
+          </a>
+        ),
 
-      lastIndex = regex.lastIndex
-    }
-
-    if (lastIndex < text.length) {
-      parts.push(text.slice(lastIndex))
-    }
-
-    return parts.length > 0 ? parts : text
-  }
-
-  return <div className="space-y-1">{parseMarkdown(content)}</div>
+        strong: ({ children }) => <strong className="font-bold break-words">{children}</strong>,
+        em: ({ children }) => <em className="italic break-words">{children}</em>,
+      }}
+    >
+      {fixedContent}
+    </ReactMarkdown>
+  );
 }
