@@ -44,7 +44,7 @@ export default function ChatBotPage() {
       setMessages([
         {
           sender: "bot",
-          message: "Hey! I'm your AI assistant. How can I help you today?",
+          message: "Xin chào! Tôi là Trợ Lý AI hỗ trợ truy vấn dữ liệu. Tôi có thể giúp bạn tra cứu thông tin gì hôm nay?",
           loading: false,
         },
       ]);
@@ -97,7 +97,7 @@ export default function ChatBotPage() {
   ) : (
     <div className="flex flex-col h-full w-full items-center justify-start bg-[#0a0a0a] p-2">
       <div className="mb-4 flex flex-row items-center justify-between w-full p-2">
-        <h1 className="text-2xl font-bold">ChatBot</h1>
+        <h1 className="text-2xl font-bold">Trợ lý AI</h1>
 
         <button
           className="hover:bg-[#444] rounded-full mr-1"
@@ -142,7 +142,7 @@ export default function ChatBotPage() {
             </div>
           )} */}
           <InputGroupTextarea
-            placeholder="Ask, Search or Chat..."
+            placeholder="Nhập câu hỏi của bạn..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             className="p-2"

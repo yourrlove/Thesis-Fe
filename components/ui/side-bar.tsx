@@ -12,7 +12,7 @@ export default function SideBar() {
         <div className="flex items-center justify-center p-2 py-1">
           <button className="flex h-10 w-12 grow items-center justify-center gap-2 rounded-md text-sm font-medium hover:bg-[#383838]">
             <PanelLeftClose size={20} />
-            <div className="hidden md:block text-[#afafaf]">Collapse Menu</div>
+            <div className="hidden md:block text-[#afafaf]">Thu gọn Menu</div>
           </button>
         </div>
       </div>

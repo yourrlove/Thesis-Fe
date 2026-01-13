@@ -41,10 +41,10 @@ export default function TableList() {
 
   return (
     <div className="flex h-full flex-col w-full justify-start bg-[#191919] px-2 py-4">
-      <p className="text-white text-2xl font-semibold mb-4">Tables</p>
+      <p className="text-white text-2xl font-semibold mb-4">Bảng</p>
       <div className="flex h-auto w-full gap-1 mb-4">
         <InputGroup className="h-full">
-          <InputGroupInput placeholder="Search..." />
+          <InputGroupInput placeholder="Tìm kiếm..." />
           <InputGroupAddon>
             <Search />
           </InputGroupAddon>

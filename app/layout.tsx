@@ -15,7 +15,7 @@ import {
 import ClientLayoutWrapper from "./client-wrapper";
 
 export const metadata: Metadata = {
-  title: "Thesis FE",
+  title: "NeosFusion",
   description: "Frontend application for Thesis project",
 };
 

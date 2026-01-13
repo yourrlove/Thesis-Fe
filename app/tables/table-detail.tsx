@@ -142,7 +142,7 @@ export default function TableDetail() {
                     variant="outline"
                     className="bg-[#222222] hover:bg-[#383838] hover:text-[#ffffff] text-[#cec7bf] border-[#8c8c8c]"
                   >
-                    Columns <SlidersHorizontal />
+                    Cột <SlidersHorizontal />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
@@ -171,13 +171,13 @@ export default function TableDetail() {
                 variant="outline"
                 className="bg-[#222222] hover:bg-[#383838] hover:text-[#ffffff] text-[#cec7bf] border-[#8c8c8c]"
               >
-                <ListFilter /> Filters
+                <ListFilter /> Bộ lọc
               </Button>
               <Button
                 variant="outline"
                 className="text-[#383838] hover:bg-gray-300 border-[#8c8c8c]"
               >
-                <Plus /> Add record
+                <Plus /> Tạo bản ghi
               </Button>
               <div className="flex flex-row ml-auto justify-start">
                 <Button
@@ -294,7 +294,7 @@ export default function TableDetail() {
                     colSpan={columns.length}
                     className="h-24 text-center"
                   >
-                    No results.
+                    Không có kết quả.
                   </TableCell>
                 </TableRow>
               )}
